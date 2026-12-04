@@ -1,0 +1,152 @@
+=====================================================================
+ GESTION DE CANCHAS - INSTRUCCIONES PARA EJECUTAR EL PROYECTO
+=====================================================================
+
+El proyecto tiene 3 partes:
+  backend/   API (NestJS) ............ http://localhost:3000/api
+  frontend/  Pagina web (Next.js) .... http://localhost:3001
+  db/init/   Scripts SQL de la base de datos (gestion_canchas_db)
+
+---------------------------------------------------------------------
+ 1. REQUISITOS
+---------------------------------------------------------------------
+  - Node.js 20 o superior        (comprobar: node -v)
+  - PostgreSQL 14 o superior instalado y en ejecucion
+  - Conocer la clave del usuario "postgres" de PostgreSQL
+  - Git (solo para clonar el repositorio)
+
+---------------------------------------------------------------------
+ 2. DESCARGAR EL PROYECTO
+---------------------------------------------------------------------
+  git clone <URL_DEL_REPOSITORIO>
+  cd gestion-canchas
+
+---------------------------------------------------------------------
+ 3. CONFIGURAR EL BACKEND (archivo .env)
+---------------------------------------------------------------------
+  Entra a la carpeta backend y crea el archivo .env a partir del ejemplo:
+
+    cd backend
+    copy .env.example .env          (Windows)
+    cp .env.example .env            (Mac / Linux)
+
+  Abre backend/.env y cambia estos valores:
+
+    DB_PASSWORD=...         Clave que tendra el usuario de la aplicacion
+                            (invente una; el script la crea por usted)
+    DB_ADMIN_PASSWORD=...   Clave de su usuario "postgres" de PostgreSQL
+    JWT_SECRET=...          Texto aleatorio largo (minimo 32 caracteres)
+
+  Si su PostgreSQL no usa el puerto 5432, cambie DB_PORT.
+
+---------------------------------------------------------------------
+ 4. INSTALAR Y CREAR LA BASE DE DATOS
+---------------------------------------------------------------------
+  Dentro de la carpeta backend:
+
+    npm install
+    npm run db:setup -- --demo
+    npm run db:seed
+
+  - db:setup crea el usuario "gestion_canchas_app", la base de datos
+    "gestion_canchas_db" y las tablas (cancha, horario, disponibilidad,
+    users). Con --demo agrega canchas y horarios de ejemplo; quite
+    "-- --demo" si no los quiere. Se puede repetir sin problema.
+  - db:seed crea los usuarios para iniciar sesion.
+
+---------------------------------------------------------------------
+ 5. INICIAR EL BACKEND
+---------------------------------------------------------------------
+  Dentro de backend:
+
+    npm run start:dev
+
+  Debe mostrar "Gestion de canchas (API) corriendo en puerto: 3000".
+  Deje esta terminal abierta.
+
+---------------------------------------------------------------------
+ 6. INICIAR EL FRONTEND (en OTRA terminal)
+---------------------------------------------------------------------
+    cd frontend
+    copy .env.local.example .env.local      (Windows)
+    cp .env.local.example .env.local        (Mac / Linux)
+    npm install
+    npm run dev
+
+  Abra en el navegador:  http://localhost:3001
+
+---------------------------------------------------------------------
+ 7. USUARIOS PARA INICIAR SESION
+---------------------------------------------------------------------
+  Administrador:  admin@canchas.local     /  Admin12345!
+  Empleado:       empleado@canchas.local  /  Empleado12345!
+
+  - Administrador: crea, edita y elimina canchas, horarios y fotos.
+  - Empleado: cambia el estado de las canchas y asigna horarios.
+  IMPORTANTE: cambie estas claves antes de usarlo en un servidor real
+  (variables SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD en backend/.env,
+  y luego vuelva a ejecutar: npm run db:seed).
+
+---------------------------------------------------------------------
+ 8. PROBLEMAS FRECUENTES
+---------------------------------------------------------------------
+  * "Missing script: db:setup"
+      Esta en la carpeta equivocada o su package.json no es el del
+      proyecto. Ejecute "npm pkg get name": debe decir
+      "gestion-canchas-backend".
+
+  * Errores "Cannot find module ..." o de tipos al compilar
+      Borre node_modules y package-lock.json y ejecute npm install.
+
+  * "la autenticacion password fallo para el usuario gestion_canchas_app"
+      Revise DB_PASSWORD en backend/.env y ejecute de nuevo:
+      npm run db:setup
+
+  * "la autenticacion fallo para el usuario postgres"
+      DB_ADMIN_PASSWORD esta mal. Use la clave de su usuario postgres.
+
+  * La pagina muestra "Verifica que el backend este disponible"
+      El backend no esta encendido, o NEXT_PUBLIC_API_URL en
+      frontend/.env.local no apunta a http://localhost:3000/api
+      (reinicie "npm run dev" despues de cambiarlo).
+
+  * Credenciales incorrectas al iniciar sesion
+      Ejecute de nuevo "npm run db:seed" dentro de backend.
+
+  * Las fotos no cargan
+      Revise PUBLIC_URL en backend/.env (por defecto
+      http://localhost:3000). Las fotos se guardan en backend/uploads.
+
+---------------------------------------------------------------------
+ 9. SUBIR EL PROYECTO A UN REPOSITORIO NUEVO (GitHub / GitLab)
+---------------------------------------------------------------------
+  a) Cree un repositorio VACIO en GitHub (sin README ni .gitignore).
+  b) En la carpeta gestion-canchas (la que contiene backend y frontend):
+
+       git init
+       git add .
+       git commit -m "Proyecto Gestion de Canchas"
+       git branch -M main
+       git remote add origin https://github.com/USUARIO/REPOSITORIO.git
+       git push -u origin main
+
+  c) Antes del "git add ." compruebe con "git status" que NO aparezcan
+     los archivos .env, .env.local, node_modules ni uploads. El archivo
+     .gitignore ya los excluye, asi no se suben claves ni contrasenas.
+  d) Quien clone el repositorio debe seguir esta guia desde el paso 2.
+
+---------------------------------------------------------------------
+ 10. COMANDOS UTILES
+---------------------------------------------------------------------
+  Backend  (carpeta backend):
+    npm run start:dev      Inicia la API en modo desarrollo
+    npm run build          Compila para produccion
+    npm run start:prod     Ejecuta lo compilado (despues de build)
+    npm run db:setup       Crea/actualiza la base de datos
+    npm run db:seed        Crea los usuarios iniciales
+  Frontend (carpeta frontend):
+    npm run dev            Inicia la pagina en modo desarrollo
+    npm run build          Compila para produccion
+    npm run start          Ejecuta lo compilado
+
+=====================================================================
