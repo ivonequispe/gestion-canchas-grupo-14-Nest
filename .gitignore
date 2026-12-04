@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.next
+uploads
+*.tsbuildinfo
+.env.local
+/package-lock.json
